@@ -1,0 +1,83 @@
+v12.1.0
+- NUT UPS 采集地址可配置（Issue #114）：支持主机名、IPv4、[IPv6] 与可选端口，非法输入回退 localhost；方括号内容按真正的 IPv6 校验（拒绝 [:] 等写法），回环判定覆盖 127.0.0.0/8，不再对回环主机误提示检查远程 ACL
+- 换源任一步失败都中止并上报：备份、三处源文件写入与 CT 模板地址替换失败均返回失败且指出失败环节，不再在失败后继续写后续文件；换源失败时一键优化也不会继续删除订阅弹窗或更新系统
+- 覆盖 pve-no-subscription.sources 前先备份同名文件，不再无提示覆盖用户自建的免订阅源配置；备份失败同样中止
+- 换源失败与取消严格区分：change_sources 返回 0/1/2，菜单分别映射为「操作失败」与「操作取消」，失败状态不会被后续成功或无效输入抹掉
+- 企业源禁用改为按 deb822 规范注释：只保留首列 #，缩进行的原文保留，重复执行保持幂等；补充真实 APT 解析与幂等回归
+- 新增故障注入回归 tests/sources-write-failure-test.sh（12 项）并接入 CI
+
+v12.0.1
+- 官网迁移至 https://pve.ciriu.com：文档与联系方式切换至新域名；启动器、主程序与本地更新会拒绝仍引用旧域名的脚本，避免被已释放域名的旧缓存或仿冒源引导
+- 本地更新加固：首选源脚本校验失败或仍引用旧域名时，丢弃临时文件并自动回退备用源，两个来源均不可用才中止；任何失败路径都保持本地脚本不变
+- Build 代号更新为 Si
+
+v12.0.0
+- 【安全】旧内核清理不再删除正在运行的内核（Issue #107）：保护集合改为「当前运行内核 release ∪ 最新 2 个内核 release ∪ proxmox-boot-tool 已固定的内核」；版本判定以 kernel release 为单位，signed / unsigned 视为同一版本；无法解析包名或运行内核无法对应到已安装包时放弃自动清理并告警，不再猜测后删除
+- 【安全】旧内核清理不再隐式改变 signed / unsigned 形态：受保护 release 的两个 flavor 都不进入删除列表，避免 apt 为满足元包依赖补装未签名内核而影响 Secure Boot 启动
+- 旧内核清理：删除前逐条列出待删内核包；任一删除失败时不再打印「旧内核清理完成」，改为报告成功 / 失败数量并返回失败
+- Intel 核显 SR-IOV 新增 CCS0 兼容模式（Issue #106）：i915-sriov-dkms 自 2026.09.16 起在 Xe_LP 平台默认关闭 CCS0，现可在配置时按需写入 i915.xelp_enable_ccs=1（默认不启用，仅 i915 路线，不与 xe 参数叠加）
+- Intel 核显 SR-IOV：DKMS 版本询问前移到 GRUB 写入之前，并按上游 release 声明的内核范围核对当前内核；上游未声明范围的版本明确提示「无法自动核对」而不假装兼容；默认 DKMS 版本保持不变
+- Intel 核显 SR-IOV：识别核显平台（Xe_LP 的 Tiger Lake / Alder Lake / Raptor Lake，以及 Rocket Lake 与其他非 Xe_LP）并给出提示，不会在未经确认的情况下启用 CCS0
+- Intel 核显 SR-IOV：新增 CCS0 参数归属标记，仅清理本工具写入的参数；切换 GVT-g 或移除核显虚拟化时按归属清理，不误删用户自行添加的同名参数
+- Intel 核显 SR-IOV：识别引导方式，systemd-boot 主机明确提示 GRUB 参数不生效，并给出 /etc/kernel/cmdline 需写入的完整参数与 proxmox-boot-tool refresh 步骤；核显虚拟化状态检查新增 CCS0 是否真正生效的校验
+- GRUB 参数管理加固：写入失败不再报告成功；grub_add_param / grub_remove_param / grub_has_param 支持指定配置文件路径（便于测试）；SR-IOV 配置仅在参数确有变化时才执行 update-grub
+- 新增本地回归测试：tests/kernel-cleanup-test.sh（21 项）与 tests/intel-sriov-ccs-test.sh（66 项），覆盖上述两个 Issue 的决策路径与参数文件语义
+- Build 代号更新为 Vesna
+
+v11.3.1
+- 发布链路可靠性加固：CNB 流水线新增并发锁与 force-with-lease 租约推送，镜像与 checkout 步骤固定 digest/SHA 供应链钉定；逐源文件语法检查，shellcheck 缺失自动安装、仍缺失则拒绝发布；发布触发改用语义化版本比较，仅在线产物落后时补发，防止覆盖 hotfix 产物
+- 安装环境诊断（doctor）修正生效：旧引导特征锚定识别（注释提及不再误判）、rc 符号链接解析到真实目标后操作、无法识别文件与多副本共存正确计入问题数、function 声明形态纳入遮蔽检测（v11.3.0 发版后合入的修复，随本版本首次进入发布产物）
+- 本地更新：版本文件与脚本强制同源组获取，避免双源混搭下载
+- 入口启动器：遮蔽检测的标记块完整性升级为配对+顺序双重校验
+
+v11.3.0
+- 发版链路迁移腾讯 CNB 双源架构：新增 CNB 镜像发布仓（腾讯 CDN，国内直连快），入口下载与自更新均改为 CNB 优先、GitHub 兜底，移除对 ghfast 第三方代理的依赖
+- 入口脚本与主程序更新检查/脚本下载全链路支持双源互为回退，任一源失效自动切换
+- 新增 CNB 云原生构建流水线：main 分支 VERSION 变更自动构建 dist 单文件并发布到 CNB dist 分支
+- 安装环境诊断加固：标记块完整性校验升级为配对+顺序双重检查（乱序标记拒绝自动处理）；别名清理收窄为仅删除指向旧引导/启动器副本的精确别名行，指向其他目标的别名保留并提示手动处理；标记块过滤改用与清理器一致的状态机；alias 托管副本不再误报为重复副本，无可自动清理项时不再弹出清理确认
+- 二轮审查加固：旧引导/启动器特征改为锚定赋值行（注释提及不再误判）；rc 符号链接解析到真实目标后操作，不再破坏链接；无法识别的命令文件与多副本共存计入问题数；function pvetools() 声明形态纳入遮蔽检测；本地更新时版本文件与脚本强制同源组获取；CNB 发布流水线增加并发锁与 force-with-lease 租约推送，逐源文件语法检查，shellcheck 缺失时自动安装、仍缺失则拒绝发布；同步 workflow 镜像固定 digest 并增加并发取消
+
+v11.2.1
+- 新增「安装环境诊断」(doctor，菜单 8)：检测 v10 时代旧引导脚本残留、无标记 pvetools 别名遮蔽与多副本共存问题，重档确认后自动清理并给出重装引导
+- 入口安装器 bin 模式安装完成后自动检测旧别名/旧副本遮蔽并输出警告，避免「装了新版但运行的是旧脚本」
+
+v11.2.0
+- 入口脚本升级为「启动器 + 可选安装器」：远程运行下载完成后可一键安装为系统命令 pvetools（/usr/local/bin 直装或 /opt + 别名两种方式），不带参数时行为不变
+- 新增 --install / --uninstall / --help 非交互参数，支持环境变量自定义安装路径；安装后的 pvetools 命令原生支持 --uninstall / --version / --help
+- 菜单 8 本地脚本快捷卸载联动清理安装器产物：系统命令、/opt/pve-tools 目录与 .bashrc 别名标记块
+
+v11.1.0
+- 新增「获取帮助」板块（主菜单 11）：QQ 水群 / Telegram 聊天社区 / 作者付费咨询与赞助入口
+- 硬件直通一键配置 (IOMMU) 新增可选增强参数：iommu=pt 与 pcie_acs_override=downstream,multifunction（强制拆分 IOMMU 组，解决 GPU 与系统盘同组时 vfio-pci 误接管系统盘问题）
+- 修复温度监控在无 NVMe 硬盘时误报 nvme0 的问题（glob 无匹配陷阱）
+- 修正 MAC 绑定接口名校验的错误提示文案
+
+v11.0.0
+- 交互层框架化：新增 lib/menu.sh，全部菜单迁移 run_menu，统一 EOF/Ctrl+C 守卫与 pause 节奏
+- 确认体系两档成文：轻档 confirm_action / 重档 confirm_high_risk_action（指定确认词）
+- GPU 直通加固：marker 统一写入、多方案互斥检测、IOMMU 开/关强制确认；去掉写死 PCI ID 与默认核显黑名单
+- GRUB 参数数组化精确增删，新增 grub_has_param；默认内核优先 proxmox-boot-tool kernel pin
+- 远程安装与自更新改走 GitHub Releases 完整单文件；修正 vGPU so 真实路径
+- CI 护栏补全：源码 shellcheck、构建函数一致性、UPDATE 新鲜度、dist 安全扫描、发版前校验与 SHA256SUMS
+- 文档与仓库卫生：按现实重写 CLAUDE/AGENTS；修正 README-JP 文件名；清理历史截图与无关大文件
+- Build 代号更新为 Liino
+
+v10.2.2
+- IT87 传感器驱动安装加固：仓库引用锁定为 PGP 签名提交 SHA，防止上游变更引入未审计代码
+- IT87 安装流程补齐 backup_file 备份、mktemp 临时目录、DKMS 版本格式兼容与 read -r 修正
+
+v10.2.1
+- 仓库不再跟踪 dist/ 构建产物，发布文件统一由 CI 构建并上传至 GitHub Releases
+- 远程引导下载增强：重试/超时/限速守护、GitHub 与加速源自动切换、下载校验与原子落盘
+
+v10.1.0
+- 新增 CVE 漏洞修补中心（Januscape / Dirty Frag / Copy Fail 本地提权漏洞缓解）
+- 远程引导简化为下载单文件构建产物；本地模式显式优先加载各模块 init.sh
+- 版本比较剥离预发布后缀，beta 版本不再被误判为可更新的新版
+
+v9.0.0
+- 项目模块化重构：14000+ 行单文件拆分为 lib/ 基础设施层 + src/modules/ 10 个功能模块
+- 新增 build.sh 构建系统与 dev.sh 开发入口；发布仍为单文件，用户侧零感知
+- Shell 版本恢复持续维护，此前"停更转 Go"的计划已撤回
+
+更早期版本历史请见 GitHub Releases 与 git log。

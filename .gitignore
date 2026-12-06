@@ -1,2 +1,37 @@
-.codebuddy/
-.cache
+# Ignore dependencies
+node_modules/
+**/node_modules/
+
+# Ignore build outputs
+dist/
+**/dist/
+build/
+out/
+.temp/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Ignore log files
+*.log
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Ignore IDE specific files
+.vscode/
+.idea/
+*.tsbuildinfo
+.eslintcache
+
+# Ignore environment files
+.env
+.env.*.local
+
+# Python
+__pycache__/
+*.pyc
+
+# Local agent working files
+/.workbuddy/

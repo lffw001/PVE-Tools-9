@@ -1,0 +1,126 @@
+name: PR Validation
+on:
+  pull_request:
+    branches: [ main, beta ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Shellcheck
+        run: |
+          shellcheck -f gcc PVE-Tools.sh > shellcheck_results.txt || true
+          cat shellcheck_results.txt || true
+          if grep -q "error\|warning" shellcheck_results.txt; then
+            echo "Shellcheck found issues. Please fix them before merging."
+            exit 1
+          fi
+          
+      - name: Shellcheck (lib and modules, error level)
+        run: |
+          # 全量源码 error 级静态检查（入口与构建产物维持 error+warning 严格档）
+          find lib src/modules -name '*.sh' -print0 | xargs -0 shellcheck --severity=error -f gcc
+
+      - name: Shell syntax check
+        run: |
+          bash -n PVE-Tools.sh
+          bash -n dev.sh
+          bash build.sh
+          bash -n dist/PVE-Tools.sh
+
+      - name: APT source and menu regression tests
+        run: |
+          shellcheck -f gcc tests/sources-enterprise-test.sh tests/menu-action-status-test.sh tests/sources-cancellation-test.sh tests/sources-write-failure-test.sh
+          bash tests/sources-enterprise-test.sh
+          bash tests/menu-action-status-test.sh
+          bash tests/sources-cancellation-test.sh
+          bash tests/sources-write-failure-test.sh
+          
+      - name: Shellcheck (built script, error level)
+        run: |
+          # 产物为全库拼接单文件：error+warning 档不可用（拼接物跨函数同名变量
+          # 误报 SC2178/SC2128，源码 warning 级风格遗留与中文文案 unicode 引号
+          # 误报会继承进产物），与源码 lib/modules 同用 error 档拦真实危险；
+          # 入口单文件维持 error+warning 严格档
+          if ! shellcheck --severity=error -f gcc dist/PVE-Tools.sh; then
+            echo "Shellcheck found errors in built script. Please fix them before merging."
+            exit 1
+          fi
+
+      - name: Build output consistency check
+        run: |
+          # 断言 lib/ 与 src/modules/ 中定义的每个函数都进入了构建产物（双向一致）
+          diff <(grep -rhoE '^[a-zA-Z_][a-zA-Z0-9_]*\(\)' lib src/modules --include='*.sh' | sort -u) \
+               <(grep -hoE '^[a-zA-Z_][a-zA-Z0-9_]*\(\)' dist/PVE-Tools.sh | sort -u) \
+            || { echo "构建产物与源码的函数集合不一致，见上方 diff（< 仅源码有 / > 仅产物有）"; exit 1; }
+
+      - name: Version consistency check
+        run: |
+          SCRIPT_VERSION=$(grep "CURRENT_VERSION=" lib/config.sh | cut -d'"' -f2)
+          VERSION_FILE_VERSION=$(cat VERSION 2>/dev/null)
+          if [ "$SCRIPT_VERSION" != "$VERSION_FILE_VERSION" ]; then
+            echo "Version inconsistency: script($SCRIPT_VERSION) != version file($VERSION_FILE_VERSION)"
+            exit 1
+          fi
+
+      - name: UPDATE changelog freshness check
+        run: |
+          # UPDATE 是 check_update 展示给线上用户的更新日志，首行必须包含当前版本号，防止再次脱节
+          VERSION_FILE_VERSION=$(cat VERSION)
+          if ! head -1 UPDATE | grep -qF "$VERSION_FILE_VERSION"; then
+            echo "UPDATE 首行未包含当前版本 $VERSION_FILE_VERSION —— 更新日志已脱节，请同步 UPDATE 文件"
+            exit 1
+          fi
+
+      - name: Installer constants consistency check
+        run: |
+          # 入口 PVE-Tools.sh 不加载 lib/config.sh，两处安装器常量需同步维护（防漂移）
+          ENTRY_BIN=$(sed -n 's/^PVE_TOOLS_INSTALL_BIN_PATH="${PVE_TOOLS_INSTALL_BIN_PATH:-\(.*\)}"$/\1/p' PVE-Tools.sh | head -1)
+          CONFIG_BIN=$(sed -n 's/^PVE_TOOLS_BIN_PATH="\(.*\)"$/\1/p' lib/config.sh | head -1)
+          ENTRY_OPT=$(sed -n 's/^PVE_TOOLS_INSTALL_OPT_DIR="${PVE_TOOLS_INSTALL_OPT_DIR:-\(.*\)}"$/\1/p' PVE-Tools.sh | head -1)
+          CONFIG_OPT=$(sed -n 's/^PVE_TOOLS_OPT_DIR="\(.*\)"$/\1/p' lib/config.sh | head -1)
+          ENTRY_MARKER=$(sed -n 's/^PVE_TOOLS_ALIAS_MARKER="\(.*\)"$/\1/p' PVE-Tools.sh | head -1)
+          CONFIG_MARKER=$(sed -n 's/^PVE_TOOLS_ALIAS_MARKER="\(.*\)"$/\1/p' lib/config.sh | head -1)
+          ENTRY_META=$(sed -n 's/^PVE_TOOLS_INSTALL_META_FILE="\(.*\)"$/\1/p' PVE-Tools.sh | head -1)
+          CONFIG_META=$(sed -n 's/^PVE_TOOLS_INSTALL_META_FILE="\(.*\)"$/\1/p' lib/config.sh | head -1)
+          if [ -z "$ENTRY_BIN" ] || [ -z "$CONFIG_BIN" ] || [ -z "$ENTRY_OPT" ] || [ -z "$CONFIG_OPT" ] || [ -z "$ENTRY_MARKER" ] || [ -z "$CONFIG_MARKER" ] || [ -z "$ENTRY_META" ] || [ -z "$CONFIG_META" ]; then
+            echo "Installer constants extraction failed (empty value) — check sync between source and extraction patterns:"
+            echo "  ENTRY_BIN='$ENTRY_BIN' CONFIG_BIN='$CONFIG_BIN'"
+            echo "  ENTRY_OPT='$ENTRY_OPT' CONFIG_OPT='$CONFIG_OPT'"
+            echo "  ENTRY_MARKER='$ENTRY_MARKER' CONFIG_MARKER='$CONFIG_MARKER'"
+            echo "  ENTRY_META='$ENTRY_META' CONFIG_META='$CONFIG_META'"
+            exit 1
+          fi
+          if [ "$ENTRY_BIN" != "$CONFIG_BIN" ] || [ "$ENTRY_OPT" != "$CONFIG_OPT" ] || [ "$ENTRY_MARKER" != "$CONFIG_MARKER" ] || [ "$ENTRY_META" != "$CONFIG_META" ]; then
+            echo "Installer constants drift between PVE-Tools.sh and lib/config.sh:"
+            echo "  PVE_TOOLS_INSTALL_BIN_PATH='$ENTRY_BIN' vs PVE_TOOLS_BIN_PATH='$CONFIG_BIN'"
+            echo "  PVE_TOOLS_INSTALL_OPT_DIR='$ENTRY_OPT' vs PVE_TOOLS_OPT_DIR='$CONFIG_OPT'"
+            echo "  PVE_TOOLS_ALIAS_MARKER='$ENTRY_MARKER' vs PVE_TOOLS_ALIAS_MARKER='$CONFIG_MARKER'"
+            echo "  PVE_TOOLS_INSTALL_META_FILE='$ENTRY_META' vs PVE_TOOLS_INSTALL_META_FILE='$CONFIG_META'"
+            exit 1
+          fi
+          echo "Installer constants check passed"
+
+      - name: Security scan
+        run: |
+          # 对全量构建产物扫描真实危险模式，命中即失败
+          # （旧版对入口 grep eval/source 永远命中且从不失败，属于空转检查）
+          status=0
+          if grep -nE '(^|[^a-zA-Z_.])eval([^a-zA-Z_]|$)' dist/PVE-Tools.sh; then
+            echo "检测到 eval 使用：本项目约定禁止 eval，请改写后再合并"
+            status=1
+          fi
+          if grep -nE 'rm -rf +\$' dist/PVE-Tools.sh; then
+            echo "检测到未加引号且以变量开头的 rm -rf 路径：变量为空或含空格时行为不可控，请加引号与前置校验"
+            status=1
+          fi
+          if grep -nE '^[[:space:]]*(source|\.)[[:space:]]' dist/PVE-Tools.sh; then
+            echo "构建产物中不应存在 source 语句：dist 是自包含单文件，出现 source 说明拼接进了开发态加载代码"
+            status=1
+          fi
+          if [ "$status" -eq 0 ]; then
+            echo "Security scan passed"
+          fi
+          exit $status

@@ -1,359 +1,162 @@
-# PVE Tools 9 🚀
-
-> [!WARNING]
-> 最新脚本版本3.0.0 加入了 Proxmox 安全软件源，请尽快更新脚本到最新版本避免影响机器安全！
-
 <div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+# PVE Tools Pro
+
+> Proxmox VE 的新一代运维工具箱 —— 一行命令，全部就绪。休息一下，很快就好.
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](./LICENSE)
 [![Shell Script](https://img.shields.io/badge/Shell-Script-4EAA25?logo=gnu-bash&logoColor=white)](https://www.gnu.org/software/bash/)
-[![Proxmox VE](https://img.shields.io/badge/Proxmox-VE%209.0-E57000?logo=proxmox&logoColor=white)](https://www.proxmox.com/)
+[![Proxmox VE](https://img.shields.io/badge/Proxmox-VE%209.x-E57000?logo=proxmox&logoColor=white)](https://www.proxmox.com/)
 [![Debian](https://img.shields.io/badge/Debian-13%20(Trixie)-A81D33?logo=debian&logoColor=white)](https://www.debian.org/)
+[![Release](https://img.shields.io/badge/Release-v12.1.0-orange)](https://github.com/PVE-Tools/PVE-Tools-9/releases)
 
-**🌍 语言选择**
-
-[🇺🇸 English](./docs/README-EN.md) | [🇨🇳 中文](./README.md)
-
----
-```
-██████╗ ██╗   ██╗███████╗    ████████╗ ██████╗  ██████╗ ██╗     ███████╗     █████╗ 
-██╔══██╗██║   ██║██╔════╝    ╚══██╔══╝██╔═══██╗██╔═══██╗██║     ██╔════╝    ██╔══██╗
-██████╔╝██║   ██║█████╗         ██║   ██║   ██║██║   ██║██║     ███████╗    ╚██████║
-██╔═══╝ ╚██╗ ██╔╝██╔══╝         ██║   ██║   ██║██║   ██║██║     ╚════██║     ╚═══██║
-██║      ╚████╔╝ ███████╗       ██║   ╚██████╔╝╚██████╔╝███████╗███████║     █████╔╝
-╚═╝       ╚═══╝  ╚══════╝       ╚═╝    ╚═════╝  ╚═════╝ ╚══════╝╚══════╝     ╚════╝ 
-```
-
-**你的下一个简单好用，简洁易用的 PVE9 配置脚本**
-
-![展示](/images/main-shot.png)
+<img src="./images/main.png" width="100%" alt="PVE Tools Pro" />
 
 </div>
 
 ---
-### 🚪 开门见山
-#### 中国大陆网络
+
+## 项目简介
+
+**PVE Tools Pro 是一个面向 Proxmox VE 9.x 的交互式 Bash 运维工具箱.**
+
+它不替代 PVE 原生命令，而是围绕高频运维场景做了集中封装，把**易错**、**需要大量人工检查**的操作打包为菜单化流程，并提供更强的校验与更明确的高风险提示.
+
+## 域名迁移公告
 
 > [!WARNING]
-> 请不要多次拉取文件，无论镜像站还是源站。否则会被服务器拒绝导致影响心情。
+> **旧域名 `pve.u3u.icu` 已废弃，官方域名迁移至 <https://pve.ciriu.com>。**
+>
+> 旧域名即将停止续费并释放。**请自己仔细检查业务域名，因旧域名即将释放，释放后可能会被有心之人利用。**
+>
+> 任何仍指向旧域名的书签、快捷方式、`hosts` 记录、DNS 覆盖、反向代理、监控探针、自动化脚本或安装命令，都可能被他人利用。旧域名被抢注后，可能出现仿冒文档、钓鱼安装命令或恶意镜像。
 
-```
-bash <(curl -sSL https://ghfast.top/github.com/Mapleawaa/PVE-Tools-9/blob/main/PVE-Tools.sh)
-```
-#### 国际网络
-```
-bash <(curl -sSL https://github.com/Mapleawaa/PVE-Tools-9/blob/main/PVE-Tools.sh)
-```
+请立即完成以下操作：
 
-#### PVE7~8升级PVE9快捷工具
-新项目!! 快来看! 快速升级PVE9
-![PVE 8 Upgrade Helper](https://img.shields.io/badge/PVE%208%20Upgrade%20Helper-Quick%20Upgrade%20Tool-blue?style=for-the-badge&logo=proxmox&logoColor=white)
+- 删除浏览器书签中的旧域名，改为收藏 <https://pve.ciriu.com>
+- 检查本机 `hosts`、路由器 / AdGuard Home / Pi-hole 自定义解析与代理规则
+- 检查 Nginx / Caddy 等反向代理、监控探针与部署脚本中的旧域名
+- 更新安装命令：`bash <(curl -sSL https://pve.ciriu.com/PVE-Tools.sh)`
+- 邮箱同步变更为 `Support@ciriu.com` / `contact@ciriu.com`
 
+旧域名保留与续费说明见 [域名迁移公告](https://pve.ciriu.com/about/domain-migration)。
+
+## 文档
+
+| 文档 | [![使用指南](https://img.shields.io/badge/文档-使用指南-orange)](https://pve.ciriu.com/guide/) | [![功能特性](https://img.shields.io/badge/文档-功能特性-blue)](https://pve.ciriu.com/guide/features) | [![更新日志](https://img.shields.io/badge/文档-更新日志-informational)](https://pve.ciriu.com/changelog/) | [![常见问题](https://img.shields.io/badge/文档-FAQ-green)](https://pve.ciriu.com/guide/faq) |
+|:-:|:-:|:-:|:-:|:-:|
+
+| 高级教程 | [![数据恢复](https://img.shields.io/badge/教程-数据恢复-red)](https://pve.ciriu.com/tutorial/data-recovery-after-mistake) | [![宿主机网络](https://img.shields.io/badge/教程-网络防火墙-yellow)](https://pve.ciriu.com/tutorial/host-network-firewall-ipv6) | [![VM 运维](https://img.shields.io/badge/教程-VM%20运维-9cf)](https://pve.ciriu.com/tutorial/vm-backup-migration-cloudinit) |
+|:-:|:-:|:-:|:-:|
 ---
 
-### 📖 项目简介
+## 快速开始
 
-PVE Tools 9 是专为 Proxmox VE 9.0 设计的一键配置工具，基于 Debian 13 (Trixie) 系统。本工具旨在简化 PVE 的初始配置过程，提供友好的用户界面和安全的操作体验。
+>[!WARNING]
+>本软件会做您明确告诉它要做的事情，无论那件事情多么荒谬或具有破坏性。
+>执行备份恢复、迁移、磁盘调整、GPU 直通、网络或防火墙变更前，请确认已有经过验证的备份和回滚方案。
 
-<div align="center">
+**如果您仍然心存疑虑，请不要使用本软件。**
 
-**脚本如果使用出现问题请直接发issue，我下课了会看并且修复**
-**如有好点子欢迎 PR！**
+### 在线使用启动器安装
 
-更新日志
-[![Commits](https://img.shields.io/badge/Commits-查看提交历史-blue?style=flat-square&logo=github)](https://github.com/Mapleawaa/PVE-Tools-9/commits/)
-</div>
-
-### ✨ 主要特性
-
-- 🚀 **一键换源** - 自动配置清华大学镜像源，大幅提升下载速度
-- 🚫 **删除订阅弹窗** - 彻底消除烦人的订阅提醒
-- 💾 **存储优化** - 智能合并 local 与 local-lvm 存储
-- 🔄 **Swap 管理** - 可选删除 Swap 分区释放更多空间
-- 📦 **系统更新** - 安全的系统升级和清理
-- 📊 **系统监控** - 实时显示系统运行状况
-- 🔧 **硬件直通** - 轻松配置 PCI 设备直通功能
-- ⚙️ **CPU 电源管理** - 灵活调整 CPU 性能模式
-- 🌡️ **温度监控** - 实时显示 CPU 和硬盘温度
-- 🐙 **Ceph 支持** - 支持 ceph-squid 和 ceph-quincy 源
-- 🎨 **美观界面** - 彩色输出和友好的用户交互
-- 🛡️ **安全备份** - 操作前自动备份重要文件
-
-### 🎯 支持的功能
-
-| 功能 | 描述 | 推荐度 |
-|------|------|--------|
-| 🚀 更换软件源 | 配置清华镜像源，包含 Debian、PVE、Ceph 源 | ⭐⭐⭐⭐⭐ |
-| 🚫 删除订阅弹窗 | 移除"无有效订阅"提醒弹窗 | ⭐⭐⭐⭐⭐ |
-| 💾 合并存储 | 合并 local 与 local-lvm（适合小硬盘） | ⭐⭐⭐ |
-| 🔄 删除 Swap | 释放 Swap 空间给系统使用 | ⭐⭐⭐ |
-| 📦 系统更新 | 更新系统软件包到最新版本 | ⭐⭐⭐⭐ |
-| 📊 系统信息 | 查看 PVE 系统运行状态 | ⭐⭐⭐⭐ |
-| 🔧 硬件直通 | 配置 PCI 设备直通功能 | ⭐⭐⭐⭐ |
-| ⚙️ CPU 电源模式 | 调整 CPU 性能模式（节能/性能等） | ⭐⭐⭐ |
-| 🌡️ 温度监控 | 实时显示 CPU 和硬盘温度 | ⭐⭐⭐⭐ |
-| 🐙 Ceph 源 | 支持 ceph-squid 和 ceph-quincy 源 | ⭐⭐⭐ |
-| 🗑️ Ceph 卸载 | 完全移除 Ceph 相关组件 | ⭐⭐ |
-| 🐧 内核管理 | 检测、下载和切换系统内核版本 | ⭐⭐⭐⭐ |
-
-### 🚀 快速开始
-
-#### 系统要求
-
-- ✅ Proxmox VE 9.0 或更高版本
-- ✅ Debian 13 (Trixie) 基础系统
-- ✅ Root 权限
-- ✅ 网络连接
-
-#### 安装使用
+在 PVE 终端粘贴执行（需要 Proxmox VE 9.0 以上并以 root 运行），启动器引导自动下载完整程序：
 
 ```bash
-# 1. 下载脚本
-wget https://raw.githubusercontent.com/Mapleawaa/PVE-Tools-9/main/PVE-Tools.sh
-
-# 2. 添加执行权限
-chmod +x PVE-Tools.sh
-
-# 3. 运行脚本
-sudo ./PVE-Tools.sh
+bash <(curl -sSL https://pve.ciriu.com/PVE-Tools.sh)
 ```
+- PS: 缺少 curl 时先执行 `apt update && apt install curl -y`.
+- **快速体验**：默认回车一次性启动，不在系统留文件.
+- **安装为系统命令（推荐）**：选择「[2] 安装到系统」或追加 `--install`，之后直接使用 `pvetools`：
+> 安装时若检测到 v10 时代旧引导脚本残留或别名遮蔽，可使用菜单 8 的「安装环境诊断」自动清理.
 
-运行脚本后，您将看到包含以下选项的菜单：
+---
 
-1. 🚀 更换软件源 - 配置清华大学镜像源
-2. 🚫 删除订阅弹窗 - 移除订阅提醒
-3. 💾 合并存储 - 合并 local 与 local-lvm
-4. 🔄 删除 Swap - 释放 Swap 空间
-5. 📦 系统更新 - 更新系统软件包
-6. 📊 系统信息 - 查看系统运行状态
-7. ⚡ 一键配置 - 自动执行换源、删除弹窗和系统更新
-8. 🔧 硬件直通配置 - 配置 PCI 设备直通
-9. ⚙️ CPU 电源模式 - 调整 CPU 性能模式
-10. 🌡️ 温度监控设置 - 添加温度监控功能
-11. 🗑️ 移除温度监控 - 移除温度监控功能
-12. 🐙 添加 ceph-squid 源 - 为 PVE 8/9 添加 Ceph 源
-13. 🐙 添加 ceph-quincy 源 - 为 PVE 7/8 添加 Ceph 源
-14. 🗑️ 卸载 Ceph - 完全移除 Ceph 组件
-15. 🐧 内核管理 - 检测、下载和切换系统内核版本
-
-> 💡 **调试模式**: 开发者和高级用户可以使用 `sudo ./PVE-Tools.sh --debug` 命令启动调试模式。此模式将跳过 PVE 系统检测，但会显示严重警告，因为在此模式下在非 PVE 系统上运行可能导致系统损坏。
-
-#### 一键配置（推荐新用户）
+### 安装好启动器了？命令在这里
 
 ```bash
-# 直接运行并选择选项 7 进行一键配置
-sudo ./PVE-Tools.sh
-# 然后输入 7 选择一键配置
+pvetools              # 启动
+pvetools --help       # 帮助
+pvetools --uninstall  # 卸载并清理 /opt/pve-tools、日志、备份目录与别名
 ```
-
-### 📋 详细功能说明
-
-#### 🚀 更换软件源
-
-- **Debian 源**: 使用 DEB822 格式配置清华大学镜像
-- **企业源**: 自动注释 PVE 企业源（需付费）
-- **Ceph 源**: 配置 Ceph 存储镜像源
-- **无订阅源**: 添加适用于社区版的免费源
-- **CT 模板源**: 加速容器模板下载
-
-#### 🚫 删除订阅弹窗
-
-自动修改 `proxmoxlib.js` 文件，彻底移除"No valid subscription"弹窗提醒。
-
-#### 💾 存储管理
-
-**合并 local 与 local-lvm**:
-- 适用于小容量系统盘
-- 自动备份配置
-- 安全的 LVM 操作
-
-**删除 Swap 分区**:
-- 释放 Swap 空间给系统使用
-- 适合内存充足的环境
-- 自动修改 fstab 配置
-
-#### 🔧 硬件直通配置
-
-**开启硬件直通**:
-- 自动检测 CPU 类型（Intel/AMD）
-- 配置 IOMMU 设置
-- 添加 VFIO 驱动模块
-- 设置显卡和音频设备黑名单
-
-**关闭硬件直通**:
-- 恢复原始 GRUB 配置
-- 移除 VFIO 相关设置
-- 删除黑名单配置
-
-#### ⚙️ CPU 电源模式
-
-支持多种 CPU 性能模式：
-- **Performance**: 高性能模式（默认）
-- **Powersave**: 节能模式
-- **Ondemand**: 按需调频模式
-- **Conservative**: 保守调频模式
-- **Schedutil**: 负载优化模式
-
-#### 🌡️ 温度监控
-
-**添加温度监控**:
-- 安装 lm-sensors、nvme-cli 等工具
-- 自动检测硬件传感器
-- 修改 PVE Web UI 显示 CPU/主板/硬盘温度
-- 支持 NVME 和 SATA 硬盘温度显示
-
-**删除温度监控**:
-- 恢复原始 PVE Web UI 文件
-- 移除相关工具和配置
-
-#### 🐧 内核管理
-
-**内核版本检测**:
-- 自动检测当前系统内核版本
-- 显示可用内核版本列表
-- 支持 PVE 官方内核和测试版内核
-
-**内核下载安装**:
-- 从 PVE 官方仓库下载指定内核版本
-- 自动处理依赖关系和冲突
-- 支持内核头文件和开发包安装
-
-**内核切换配置**:
-- 安全的内核切换机制
-- 自动更新 GRUB 引导配置
-- 支持多内核启动选项管理
-
-#### 🐙 Ceph 存储支持
-
-**添加 ceph-squid 源**:
-- 适用于 PVE 8/9
-- 配置清华大学镜像源
-
-**添加 ceph-quincy 源**:
-- 适用于 PVE 7/8
-- 配置清华大学镜像源
-
-**卸载 Ceph**:
-- 停止所有 Ceph 服务
-- 删除 Ceph 相关软件包
-- 清理配置文件和数据
-
-### ⚠️ 注意事项
-
-- 🔒 **权限要求**: 必须使用 root 权限运行
-- 💾 **数据备份**: 重要操作前会自动备份配置文件
-- 🌐 **网络需求**: 换源功能需要稳定的网络连接
-- ⚡ **内存要求**: 删除 Swap 前请确保内存充足
-- 🔧 **硬件直通**: 需要硬件支持 IOMMU/VT-d 功能
-- 🌡️ **温度监控**: 需要硬件支持传感器检测
-- 🐙 **Ceph 功能**: 请根据您的 PVE 版本选择合适的 Ceph 源
-
-### 🐛 故障排除
-
-#### 常见问题
-
-**Q: 脚本提示"不是 PVE 环境"?**
-A: 请确保您在 Proxmox VE 系统上运行此脚本。
-
-**Q: 换源后更新失败?**
-A: 请检查网络连接，或尝试重新运行换源功能。
-
-**Q: 删除弹窗后仍然出现?**
-A: 请清除浏览器缓存或使用无痕模式访问。
-
-#### 获取帮助
-
-如遇到问题，请：
-1. 📋 查看脚本运行日志
-2. 🔍 检查系统环境是否符合要求
-3. 💬 在 GitHub Issues 中提交问题
-
-#### 内核管理常见问题
-
-**Q: 内核切换是否安全？**
-A: 是的，脚本会自动备份当前内核配置，并提供回滚选项。建议在生产环境切换前进行测试。
-
-**Q: 支持哪些内核版本？**
-A: 支持 PVE 官方仓库中的所有可用内核版本，包括稳定版和测试版。
-
-**Q: 切换内核后需要重启吗？**
-A: 是的，切换内核后需要重启系统才能生效新的内核。
-
-**Q: 如何恢复原来的内核？**
-A: 在 GRUB 启动菜单中选择原来的内核版本即可恢复。
-
-**Q: 内核切换会影响我的虚拟机吗？**
-A: 不会直接影响虚拟机，但新的内核可能会提供更好的硬件兼容性和性能。
 
 ---
 
-## 📄 开源协议
+### 离线使用？
 
-本项目采用 MIT 协议发布，详见 [LICENSE](LICENSE) 文件。
-
-```
-MIT License
-
-Copyright (c) 2025 Sovitx IO
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+**中国大陆用户**
+```bash
+wget https://cnb.cool/PVE-Tools/PVE-Tools-Pro/-/git/raw/main/PVE-Tools.sh
 ```
 
-## 🙏 特别感谢
+**国际用户**
+```bash
+wget https://raw.githubusercontent.com/PVE-Tools/PVE-Tools-9/latest/download/PVE-Tools.sh
+```
 
-### 🌟 贡献者
-
-<a href="https://github.com/Mapleawaa/PVE-Tools-9/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Mapleawaa/PVE-Tools-9" />
-</a>
-
-### 🏛️ 相关组织与项目
-
-- **[清华大学 TUNA 镜像站](https://mirrors.tuna.tsinghua.edu.cn/)** - 提供优质的镜像源服务
-- **[Proxmox VE 官方](https://www.proxmox.com/)** - 优秀的虚拟化平台
-- **[Debian 官方](https://www.debian.org/)** - 稳定可靠的系统基础
-- **[NodeSeek 论坛](https://www.nodeseek.com)** - 一个有效的主机信息聚集地，希望它能成长为一个有用的社群。
-- **[Linux.do 论坛](https://linux.do/)** - 一个真诚、友善、团结、专业，共建你我引以为荣之社区。
-- **[IDC Flare 论坛](https://idcflare.com)** - 一个新的域名、主机等信息集散地。
-
-
-### 💡 灵感来源
-
-- 感谢 PVE 社区的各位大佬分享的配置经验
-- 感谢代码参考：https://zhichao.org/posts/e0fe08
-- 参考了众多开源项目的最佳实践
-
-### 🎨 设计与界面
-
-- **ASCII 字符画** - 字符画设计灵感来源于社区创作
-- **配色方案** - 配色参考了现代终端美学
+**下载后运行方式**
+```bash
+chmod +x PVE-Tools.sh && bash PVE-Tools.sh
+```
 
 ---
+
+## 社区
+
+| 社区 | [![GitHub Issues](https://img.shields.io/badge/GitHub-Issues-black)](https://github.com/PVE-Tools/PVE-Tools-9/issues) | [![QQ Group](https://img.shields.io/badge/QQ%20群%201031976463-加群密码%20PVE%20Tools%20Pro-blue)](https://qm.qq.com/q/pvetools) | [![Telegram](https://img.shields.io/badge/Telegram-pvetools233-26A5E4)](https://t.me/pvetools233) |
+|:-:|:-:|:-:|:-:|
+
+---
+
+## 功能特性
+
+- **软件源与系统维护**
+  - Debian 官方源与常用国内镜像切换；PVE 企业源转非订阅源、Ceph 镜像源、CT 模板源；系统更新、PVE 8 → 9 升级、内核管理、订阅管理、电源管理、温度监控、漏洞修复、GRUB 备份恢复、Ceph 维护、邮件通知；启动时自动检测远端版本并展示最新发布信息.
+- **虚拟机与容器运维**
+  - FastPVE（常用 VM 模板快速下载安装）、定时开关机、虚拟机高级运维工具箱——备份与恢复（vzdump、定时备份、压缩与保留策略）、配置导入 / 导出、模板 / 克隆 / Cloud-Init（cloud image 导入）、磁盘 / 快照 / 启动顺序 / 网卡与 VLAN / 集群内迁移.
+- **宿主机网络、防火墙与 IPv6**
+  - 网络配置向导（vmbr0~N 交互式建删 bridge）、接口地址（静态 IPv4 / IPv6、DHCPv4 / v6、SLAAC、staged 预提交）、VLAN 子接口、Bond（模式 0/1/4/6）、PVE 防火墙与安全组、规则集 JSON / CLI 导入导出、IPv6 助手（就绪度检测、桥接透传或 NAT6 一键配置）、网络诊断工具箱（traceroute / mtr / nmap / tcpdump）.
+- **GPU / PCI 直通**
+  - Intel 核显虚拟化（SR-IOV / GVT-g）、Intel 核显直通（修改版 QEMU、ROM 下载、引导辅助）、NVIDIA 显卡管理（直通、驱动切换与监控、vGPU 风险引导）、AMD 独显 / 核显直通、通用 PCI 直通（IOMMU、RDM 单盘、NVMe / 磁盘 / 控制器直通）.
+- **安全与风险控制**
+  - 高风险操作「阅读确认 + 输入确认词」双重防护；关键操作前自动备份到 `/var/backups/pve-tools/`；带时间戳的审计日志与回滚引导.
+- **社区与第三方生态**
+  - FastPVE 社区模板市场、Community Scripts 脚本合集、Modules 第三方功能模块市场（支持在线提交与安装），均附加风险确认流程.
+
+
+
+> 提交 Issue 或提问前，请确认已完整阅读文档、页面告示及已有 Issue。不提供复现步骤、日志等有效信息的反馈，将被直接关闭。开源不等于当孙子，尊重是相互的。
+
+## 支持项目
+
+如果这个项目帮你节省了时间、避开了误操作，或者单纯想支持后续维护与继续更新，可以通过以下渠道赞助：
+
+| 赞助渠道 | [![赞助页面](https://img.shields.io/badge/赞助-pve.ciriu.com%2Fsponsor-pink)](https://pve.ciriu.com/support/sponsor) | [![爱发电](https://img.shields.io/badge/爱发电-afdian.com-red)](https://afdian.com/a/cyrenenight) | [![微信](https://img.shields.io/badge/微信-赞赏码-brightgreen)](./images/WeChat.jpg) |
+|:-:|:-:|:-:|:-:|
+
+- 赞助档位：基础支持 ¥5、进阶支持 ¥28.88（群专属头衔 + 新功能优先内测）、核心支持者 ¥50（ID 永久刻入赞助者名单），也支持自定义金额.
+- 赞助是对项目本身的支持，社群只提供基础交流；需要一对一远程协助、紧急救砖、直通 / 网络排查或完整代配，请查看[付费技术支持说明](https://pve.ciriu.com/support/pay)，这里购买的是时间与交付结果.
+
+## 特别鸣谢
+
+- [腾讯 CNB.cool](https://docs.cnb.cool) 为项目提供稳定可靠的国内分发服务，没有国内 CDN，国内用户的下载体验根本没法看.
 
 <div align="center">
+<img src="https://docs.cnb.cool/images/logo/svg/Horizontal-Black-Domestic-SaaS.svg" width="50%" alt="CDN" />
 
-### 🌟 如果这个项目对你有帮助，请给个 Star ⭐
-
-**用 ❤️ 由 AI Claude 4 和 Qwen3 联合打造**
-[**Qwen3** 是阿里云 Qwen 团队开发的大语言模型系列](https://github.com/QwenLM/Qwen3)
-
-[![GitHub](https://img.shields.io/badge/GitHub-SovitxNetworks-181717?logo=github&logoColor=white)](https://github.com/Mapleawaa)
+**不过最最重要的，还是需要感谢屏幕前的你哦~**
 
 </div>
-<img src="https://api.star-history.com/svg?repos=Mapleawaa/PVE-Tools-9&type=Date)](https://www.star-history.com/#Mapleawaa/PVE-Tools-9&Date"> </img>
+
+---
+
+## 免责声明
+
+这是一个会真实调用 PVE 原生命令并修改宿主机 / VM 配置的运维工具。
+如果你在没有经过验证的备份、没有维护窗口、没有明确回滚方案的前提下执行高风险动作，可能导致管理面失联、业务中断、配置损坏或不可逆的数据损失。所有数据损失、恢复成本与第三方恢复费用均由实际操作人自行承担。
+
+完整用户协议（ULA）页面：https://pve.ciriu.com/legal/ula ，主要说明脚本的适用范围、风险边界、用户自担的操作责任，以及对网络中断、配置错误、数据损坏、业务不可用和衍生恢复成本的免责声明。
+
+## 开源许可
+
+本项目采用 [GPL-3.0](./LICENSE) 开源，使用时请遵守当地法律法规，由此造成的问题由实际操作人自行负责。
